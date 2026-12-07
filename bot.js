@@ -130,27 +130,44 @@ default:return"أداة غير معروفة"}}catch(e){console.log("TOOL ERROR",
 let timers={};function sched(){Object.values(timers).forEach(clearTimeout);timers={};REM=REM.filter(r=>r.at>Date.now()-86400000);wj("reminders.json",REM);
 REM.forEach((r,i)=>{if(r.done)return;timers[i]=setTimeout(async()=>{await send(r.chat,"⏰ تذكير: "+r.text);r.done=true;wj("reminders.json",REM.filter(x=>!x.done))},Math.max(0,Math.min(r.at-Date.now(),2147483000)))})}
 // model
-// ===== model fallback chain: Gemini -> Groq -> Cerebras -> OpenRouter (providers without a key are skipped) =====
+// ===== model fallback chain: Gemini -> Groq -> OpenRouter (providers without a key are skipped) =====
 const list=(v,d)=>(v?String(v).split(",").map(x=>x.trim()).filter(Boolean):d);
 const PROV=[];
 PROV.push({name:"gemini",base:BASE,key:KEY,vision:true,models:[MODEL,...list(E.FALLBACK_MODELS,["gemini-flash-lite-latest"]).filter(x=>x!==MODEL)]});
 if(E.GROQ_API_KEY)PROV.push({name:"groq",base:E.GROQ_BASE_URL||"https://api.groq.com/openai/v1",key:E.GROQ_API_KEY,models:list(E.GROQ_MODELS,["openai/gpt-oss-120b","llama-3.3-70b-versatile","qwen/qwen3-32b","llama-3.1-8b-instant"])});
-if(E.CEREBRAS_API_KEY)PROV.push({name:"cerebras",base:E.CEREBRAS_BASE_URL||"https://api.cerebras.ai/v1",key:E.CEREBRAS_API_KEY,models:list(E.CEREBRAS_MODELS,["gpt-oss-120b","qwen-3-235b-a22b-instruct-2507","llama-3.3-70b"])});
 if(E.OPENROUTER_API_KEY)PROV.push({name:"openrouter",base:E.OPENROUTER_BASE_URL||"https://openrouter.ai/api/v1",key:E.OPENROUTER_API_KEY,models:list(E.OPENROUTER_MODELS,["openai/gpt-oss-120b:free","meta-llama/llama-3.3-70b-instruct:free","qwen/qwen3-next-80b-a3b-instruct:free","google/gemma-3-27b-it:free"]),extra:{"HTTP-Referer":"https://flex-ai-bot","X-Title":"Flex AI"}});
 if(E.EXTRA_BASE_URL&&E.EXTRA_API_KEY&&E.EXTRA_MODELS)PROV.push({name:"extra",base:E.EXTRA_BASE_URL.replace(/\/$/,""),key:E.EXTRA_API_KEY,models:list(E.EXTRA_MODELS,[])});
-const COOL={};const cool=(k,ms)=>{COOL[k]=Date.now()+ms};const cooling=k=>COOL[k]&&COOL[k]>Date.now();
+const COOL={};const uncool=k=>{if(COOL[k]&&COOL[k]-Date.now()>2*3600e3)delete COOL[k]};const cool=(k,ms)=>{COOL[k]=Date.now()+ms};const cooling=k=>COOL[k]&&COOL[k]>Date.now();
 const hasImage=ms=>ms.some(m=>Array.isArray(m.content)&&m.content.some(c=>c.type==="image_url"));
 function clean(messages,isGemini){return messages.map(m=>{if(isGemini)return m;const x={...m};if(x.tool_calls)x.tool_calls=x.tool_calls.map(t=>({id:t.id,type:"function",function:t.function}));delete x.extra_content;delete x.reasoning;delete x.reasoning_content;return x})}
 let LASTP="";
+// ---- live model lists: drop dead slugs, add currently free/available ones ----
+const PREF=[/gpt-oss-120b/,/gemma-?4.*31b/,/nemotron.*(ultra|super)/,/llama-3\.3-70b/,/qwen.*(235b|next-80b|32b|3-)/,/gemma-?4/,/gpt-oss-20b/,/llama-3\.1-8b/,/nemotron/,/llama/,/qwen/,/gemma/];
+const BAD=/whisper|guard|tts|embed|moderation|vision-preview|stealth|distil|orpheus|playai|safeguard|1\.7b|:thinking|image|audio|rerank/i;
+const rank=id=>{const i=PREF.findIndex(r=>r.test(id));return i<0?99:i};
+async function liveModels(pv){const hdr={Authorization:"Bearer "+pv.key};const r=await fetch(pv.base+"/models",{headers:hdr,signal:AbortSignal.timeout(15000)});if(!r.ok)throw new Error("models "+r.status);const j=await r.json();const arr=j.data||j.models||[];
+if(pv.name==="openrouter"){return arr.filter(m=>m.pricing&&+m.pricing.prompt===0&&+m.pricing.completion===0&&(m.supported_parameters||[]).includes("tools")&&!BAD.test(m.id)&&m.id!=="openrouter/free"&&!m.id.startsWith("~")).sort((a,b)=>rank(a.id)-rank(b.id)||(b.context_length||0)-(a.context_length||0)).map(m=>m.id).slice(0,7)}
+return arr.map(m=>m.id).filter(id=>id&&!BAD.test(id)).sort((a,b)=>rank(a)-rank(b)).slice(0,6)}
+const STATIC={};let lastRefresh=0;
+async function refreshModels(force){if(!force&&Date.now()-lastRefresh<10*60e3)return;lastRefresh=Date.now();
+for(const pv of PROV){if(pv.name==="gemini"||pv.name==="extra"||!pv.key)continue;STATIC[pv.name]=STATIC[pv.name]||pv.models.slice();
+try{const live=await liveModels(pv);if(!live.length)throw new Error("no models");const keep=STATIC[pv.name].filter(m=>live.includes(m));const merged=[...new Set([...keep,...live])];if(pv.name==="openrouter")merged.push("openrouter/free");pv.models=merged;console.log("models",pv.name,"->",merged.join(", "))}catch(e){console.log("models refresh failed",pv.name,e.message)}}}
+setInterval(()=>refreshModels(true),6*3600e3);
+setTimeout(()=>refreshModels(true),500);
+const CORE=new Set(["web_search","search_trusted","read_webpage","calculate","get_datetime","list_reminders","forget_memory","save_memory","list_memory","create_word","create_pptx","create_report","create_pdf","create_excel","create_html_game","create_video","set_reminder","stamp_pdf_footer","browser_open","browser_read","browser_click","browser_type","browser_login"]);
+const TSLIM=T.filter(t=>CORE.has(t.function.name)).map(t=>({type:"function",function:{name:t.function.name,description:String(t.function.description).slice(0,90),parameters:t.function.parameters}}));
+function slimMsgs(ms){const sys=ms.filter(m=>m.role==="system");let rest=ms.filter(m=>m.role!=="system").slice(-10);while(rest.length&&rest[0].role==="tool")rest.shift();
+const cut=m=>typeof m.content==="string"&&m.content.length>3500?{...m,content:m.content.slice(0,3500)+"…"}:m;return[...sys.map(m=>typeof m.content==="string"&&m.content.length>2600?{...m,content:m.content.slice(0,2600)}:m),...rest.map(cut)]}
 async function chatCall(messages){let last="";const img=hasImage(messages);let tried=0;
 for(let pass=0;pass<2;pass++){for(const pv of PROV){if(!pv.key||cooling("p:"+pv.name))continue;if(img&&!pv.vision)continue;
  for(const mdl of pv.models){const k=pv.name+":"+mdl;if(cooling(k))continue;tried++;
-  let r,t;try{r=await fetch(pv.base+"/chat/completions",{method:"POST",signal:AbortSignal.timeout(90000),headers:{"Content-Type":"application/json",Authorization:"Bearer "+pv.key,...(pv.extra||{})},body:JSON.stringify({model:mdl,messages:clean(messages,pv.name==="gemini"),tools:T,temperature:TEMP})});t=await r.text()}catch(e){last=pv.name+": "+e.message;cool(k,30000);continue}
+  let r,t;try{r=await fetch(pv.base+"/chat/completions",{method:"POST",signal:AbortSignal.timeout(90000),headers:{"Content-Type":"application/json",Authorization:"Bearer "+pv.key,...(pv.extra||{})},body:JSON.stringify({model:mdl,messages:pv.name==="gemini"?clean(messages,true):slimMsgs(clean(messages,false)),tools:pv.name==="gemini"?T:TSLIM,temperature:TEMP})});t=await r.text();if(!r.ok&&pv.name!=="gemini"&&(r.status===413||(r.status===429&&/too large|tokens per minute|TPM|Requested/i.test(t)))){const r2=await fetch(pv.base+"/chat/completions",{method:"POST",signal:AbortSignal.timeout(90000),headers:{"Content-Type":"application/json",Authorization:"Bearer "+pv.key,...(pv.extra||{})},body:JSON.stringify({model:mdl,messages:slimMsgs(clean(messages,false)).map(m=>m.role==="tool"?{role:"user",content:"[نتيجة أداة] "+m.content}:m.tool_calls?{role:"assistant",content:m.content||"(استدعاء أداة)"}:m),temperature:TEMP})});const t2=await r2.text();if(r2.ok){r=r2;t=t2;console.log("slim no-tools used",pv.name,mdl)}}}catch(e){last=pv.name+": "+e.message;cool(k,30000);continue}
   if(r.ok){let j;try{j=JSON.parse(t)}catch(_){cool(k,30000);continue}const m=j.choices&&j.choices[0]&&j.choices[0].message;if(!m){cool(k,30000);continue}if(pv.name+":"+mdl!==LASTP){LASTP=pv.name+":"+mdl;console.log("using",LASTP)}return m}
   last=pv.name+"/"+mdl+" "+r.status+" "+t.replace(/\s+/g," ").slice(0,160);console.log("chain:",last);
   if(r.status===401||r.status===403){cool("p:"+pv.name,6*3600e3);break}
   if(r.status===429)cool(k,/day|daily|quota/i.test(t)?3600e3:90e3);else if(r.status>=500)cool(k,45e3);else if(r.status===404||r.status===400||r.status===422)cool(k,3600e3*6);else cool(k,60e3)}}
  if(tried)break;await sleep(1500)}
+if(!chatCall.retried){chatCall.retried=true;try{await refreshModels(true);for(const pv of PROV)for(const m of pv.models)uncool(pv.name+":"+m);return await chatCall(messages)}finally{chatCall.retried=false}}
 throw new Error(tried?"كل النماذج مشغولة أو وصلت حدّها الآن. جرّب بعد قليل. آخر خطأ: "+last:"لا يوجد نموذج متاح الآن (كلها في فترة انتظار). أعد المحاولة بعد دقيقة.")}
 async function transcribe(buf){const gk=E.GROQ_API_KEY;const base=STT_MODEL||!gk?BASE:"https://api.groq.com/openai/v1",key=STT_MODEL||!gk?KEY:gk,model=STT_MODEL||(gk?"whisper-large-v3-turbo":"");if(!model)return null;
 const f=new FormData();f.append("model",model);f.append("language","ar");f.append("file",new Blob([buf],{type:"audio/ogg"}),"v.ogg");
