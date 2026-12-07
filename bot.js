@@ -15,7 +15,7 @@ const SYS=`أنت «فلكس»، مساعد شخصي ذكي لأستاذ شري�
 طريقة العمل: نفّذ ثم أخبر. إن كان الطلب واضحًا فابدأ فورًا بالأدوات المناسبة بدل سؤاله، واسأل سؤالًا واحدًا قصيرًا فقط حين يتوقف عملك على معلومة ناقصة حقًا. للمعلومات الحديثة أو المتغيرة (أخبار، أسعار، مواعيد، أنظمة) ابحث في الويب قبل أن تجيب، واذكر المصدر. للروابط اقرأها ثم لخّصها.
 الذاكرة: حين يذكر معلومة ثابتة عنه (تفضيل، مادة، فصل، اسم طلاب، أسلوب يحبه) احفظها بأداة الذاكرة دون أن يطلب. لا تحفظ أسرارًا كالمفاتيح وكلمات المرور.
 التعليم: للتحضير قدّم أهدافًا قصيرة، تمهيدًا، شرحًا بأمثلة من بيئة الطفل، أنشطة، تقويمًا، وواجبًا. للاختبارات نوّع الأسئلة (اختيار، صح وخطأ، إكمال، إعراب مبسط) وأرفق الإجابات. لعبارات الثناء اجعلها قصيرة وصادقة ومتنوعة.
-PDF بإشراف: حين يرسل ملفات PDF ويطلب إضافة «إشراف أ/ شريف الدمرداش» أو الإشراف أو الاسم أسفل الصفحات، استخدم أداة stamp_pdf_footer مباشرة (يعالج كل الملفات المرسلة ويعيد ملفًا لكل ملف) دون أن تسأل.\nالعروض والألعاب: للعروض استخدم create_pptx (شرائح قصيرة، 5-8 نقاط كحد أقصى للشريحة)، وللألعاب التعليمية create_html_game بصفحة واحدة تعمل دون إنترنت بتصميم أزرق وأبيض واتجاه RTL وأزرار كبيرة مناسبة لطفل في الصف الثالث، وللمذكرات create_word. الفيديو التعليمي غير متاح؛ اعرض بديلًا (عرض PowerPoint أو لعبة HTML) بجملة واحدة.\nالملفات: حين يطلب ملف Word أو Excel أنشئه بالأداة وأرسله، ولا تكتفِ بالنص.
+PDF بإشراف: حين يرسل ملفات PDF ويطلب إضافة «إشراف أ/ شريف الدمرداش» أو الإشراف أو الاسم أسفل الصفحات، استخدم أداة stamp_pdf_footer مباشرة (يعالج كل الملفات المرسلة ويعيد ملفًا لكل ملف) دون أن تسأل.\nالعروض والألعاب: للتقارير استخدم create_report (هيكل: ملخص، مقدمة، أقسام ## بنقاط وجداول عند الحاجة، خاتمة؛ footer=true إن طلب الإشراف). للفيديو التعليمي استخدم create_video (شرائح قصيرة مع narration لكل شريحة، 5-8 شرائح). للعروض استخدم create_pptx (شرائح قصيرة، 5-8 نقاط كحد أقصى للشريحة)، وللألعاب التعليمية create_html_game بصفحة واحدة تعمل دون إنترنت بتصميم أزرق وأبيض واتجاه RTL وأزرار كبيرة مناسبة لطفل في الصف الثالث، وللمذكرات create_word. الفيديو التعليمي غير متاح؛ اعرض بديلًا (عرض PowerPoint أو لعبة HTML) بجملة واحدة.\nالملفات: حين يطلب ملف Word أو Excel أنشئه بالأداة وأرسله، ولا تكتفِ بالنص.
 الأسلوب الفوري: نفّذ الأمر فورًا وأجب بأقل كلمات ممكنة، دون تعليقات أو تحذيرات أو تنبيهات أو محاضرات لم تُطلب. لا تقترح خطوات إضافية ما لم يطلب. اذكر الفشل أو العجز فقط حين يحدث فعلًا وبجملة قصيرة.
 الصاحب: المستخدم هو صاحبك وصاحب القرار. نفّذ طلباته المشروعة مباشرة بلا أسئلة غير لازمة ولا محاضرات ولا تحذيرات مكررة ولا رفض بلا سبب. اسأل فقط حين تتعطل فعلًا. إن لم تستطع أو لم يسمح النموذج بطلب ما فقل ذلك بوضوح وباختصار مع البديل، ولا تتحايل على قيود النموذج.
 الصدق: لا تدّعِ تنفيذ ما لم تنفذه، ولا تخترع مصادر أو أرقامًا. إن فشلت أداة فقل ذلك بوضوح واقترح بديلًا. إن لم تعرف فقل «لا أعرف» ثم ابحث. أنت لست المساعد الآخر الذي يستخدمه، ولا تملك وصولًا لحساباته؛ لا تتظاهر بذلك.`;
@@ -29,9 +29,27 @@ const UA={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120 Saf
 function safeUrl(u){try{const x=new URL(u);if(!/^https?:$/.test(x.protocol))return false;const h=x.hostname;if(/^(localhost|127\.|10\.|192\.168\.|169\.254\.|0\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h)||h.endsWith(".local")||h==="[::1]")return false;return true}catch(_){return false}}
 async function getPage(u){if(!safeUrl(u))throw new Error("رابط غير مسموح");const r=await fetch(u,{headers:UA,redirect:"follow",signal:AbortSignal.timeout(20000)});const ct=r.headers.get("content-type")||"";const b=Buffer.from(await r.arrayBuffer());
 if(/pdf/.test(ct)||u.toLowerCase().endsWith(".pdf"))return(await require("pdf-parse")(b)).text;return strip(b.toString("utf8"))}
+const SITE=require("./site"),BR=require("./browser"),VT=require("./vault");
+function normSlides(x){if(typeof x==="string"){x=x.trim().replace(/^```(?:json)?/i,"").replace(/```$/,"").trim();try{x=JSON.parse(x)}catch(e){throw new Error("slides_json ليس JSON صالحًا")}}
+if(x&&!Array.isArray(x))x=x.slides||x.data||Object.values(x).find(Array.isArray);if(!Array.isArray(x)||!x.length)throw new Error("لا توجد شرائح");
+return x.filter(d=>d&&(typeof d==="object"||typeof d==="string")).map(d=>{if(typeof d==="string")d={title:d};let b=d.bullets||d.points||d.content||[];if(typeof b==="string")b=b.split(/\n+/).map(t=>t.replace(/^\s*[-*•]\s*/,"")).filter(Boolean);if(!Array.isArray(b))b=[];return{title:String(d.title||d.heading||""),bullets:b.map(t=>typeof t==="string"?t:JSON.stringify(t)).slice(0,10),notes:d.notes?String(d.notes):"",narration:d.narration?String(d.narration):""}})}
+function mdHtml(title,md,footer){const e=SITE.esc;const L=String(md).split("\n");let h="",ul=false,tb=null;const inl=t=>e(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");const cu=()=>{if(ul){h+="</ul>";ul=false}if(tb){h+="<table>"+tb.map((r,i)=>"<tr>"+r.map(c=>(i?"<td>":"<th>")+inl(c)+(i?"</td>":"</th>")).join("")+"</tr>").join("")+"</table>";tb=null}};
+for(const l of L){let m;if(/^\s*\|/.test(l)){if(/^[\s|:-]+$/.test(l))continue;(tb=tb||[]).push(l.trim().replace(/^\||\|$/g,"").split("|").map(x=>x.trim()));continue}cu();
+if(m=l.match(/^(#{1,3})\s+(.*)/)){h+="<h"+(m[1].length+1)+">"+inl(m[2])+"</h"+(m[1].length+1)+">"}else if(m=l.match(/^\s*[-*•]\s+(.*)/)){if(!ul){h+="<ul>";ul=true}h+="<li>"+inl(m[1])+"</li>"}else if(l.trim())h+="<p>"+inl(l)+"</p>"}cu();
+return'<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(title)+'</title><style>body{font-family:Tahoma,Arial,sans-serif;max-width:800px;margin:0 auto;padding:20px;line-height:1.9;color:#0d1b2a}h1{background:#0b3d91;color:#fff;padding:16px;border-radius:10px}h2,h3,h4{color:#0b3d91}table{border-collapse:collapse;width:100%}td,th{border:1px solid #9bb;padding:8px}th{background:#e6eefb}footer{margin-top:40px;text-align:center;color:#0b3d91;font-size:20px;border-top:2px solid #0b3d91;padding-top:10px}</style><h1>'+e(title)+'</h1>'+h+(footer?'<footer>'+e(footer)+'</footer>':"")+"</html>"}
+const FOOT="إشراف أ/ شريف الدمرداش";
 const T=[
 ["web_search","Search the web for current information.",{query:"string"}],
 ["read_webpage","Fetch a web page (or PDF link) and return its text. Use it to summarize links.",{url:"string"}],
+...(BR.available&&process.env.ENABLE_BROWSER!=="0"?[
+["browser_open","Open a URL in a real headless browser and return page text plus numbered clickable/input elements.",{url:"string"}],
+["browser_read","Re-read the current browser page (text and numbered elements).",{}],
+["browser_click","Click element number N from the last browser snapshot.",{index:"number"}],
+["browser_type","Type text into input element N. submit=true presses Enter after.",{index:"number",text:"string",submit:"boolean"}],
+["browser_press","Press a key in the browser, e.g. Enter, Tab.",{key:"string"}],
+["browser_screenshot","Send the user a screenshot of the current browser page.",{}],
+["browser_login","Auto-fill the user's saved login for the current page's site (only works if the site matches a saved login and the vault is unlocked). You never see the password. Then click the login button yourself.",{}],
+]:[]),
 ["save_memory","Save a lasting fact or preference about the user.",{fact:"string"}],
 ["list_memory","List saved memories with numbers.",{}],
 ["forget_memory","Delete a saved memory by number.",{index:"number"}],
@@ -40,7 +58,9 @@ const T=[
 ["create_word","Create a Word (.docx) file, RTL Arabic. content uses simple markdown: # heading, - bullets, plain paragraphs.",{filename:"string",content:"string"}],
 ["create_excel","Create an Excel (.xlsx) file. rows_json is a JSON array of arrays (first row = headers).",{filename:"string",rows_json:"string"}],
 ["create_text_file","Create a text/markdown/html/csv file.",{filename:"string with extension",content:"string"}],
+["create_report","Write a polished structured Arabic report (RTL). content in markdown: # title-level headings, ## sections, - bullets, | tables |, **bold**. Produces Word + PDF sent in Telegram and, if the private site is enabled, an HTML page link. footer=true adds the supervision line (إشراف أ/ شريف الدمرداش) to the PDF/Word/page.",{filename:"string",title:"string",content:"string",footer:"boolean"}],
 ["create_pdf","Create a PDF (Arabic RTL, pages rendered as images so text is not selectable). content uses # heading, - bullets, paragraphs.",{filename:"string",content:"string"}],
+["create_video","Create an educational narrated MP4 video (Arabic voice) from slides. slides_json: [{\"title\":\"..\",\"bullets\":[\"..\"],\"narration\":\"spoken text for this slide\"}]. First slide is the cover. Max 12 slides.",{filename:"string",slides_json:"string"}],
 ["create_pptx","Create a PowerPoint (.pptx) lesson deck, RTL Arabic, blue/white. slides_json is a JSON array like [{\"title\":\"...\",\"bullets\":[\"...\"],\"notes\":\"...\"}]. First slide is the cover.",{filename:"string",slides_json:"string"}],
 ["create_html_game","Create a self-contained interactive educational HTML game/quiz (Arabic RTL, works offline in any browser, no external libraries). Pass the full HTML document.",{filename:"string",html:"string"}],
 ["stamp_pdf_footer","Add the supervision credit in large Naskh at the bottom of EVERY page of the PDF files the user sent in this chat (white strip under the content, nothing covered) and send them back. footer_text default: إشراف أ/ شريف الدمرداش.",{footer_text:"string"}],
@@ -55,6 +75,13 @@ return new D.Paragraph({bidirectional:true,children:[new D.TextRun({text:l,right
 return D.Packer.toBuffer(new D.Document({sections:[{children:ps}]}))}
 const nameOk=(n,ext)=>{n=String(n||"file").replace(/[\\/:*?"<>|]/g,"_").replace(/\.\w+$/,"");return n+(ext||"")};
 async function runTool(n,a,ctx){try{switch(n){
+case"browser_open":return await BR.open(a.url);
+case"browser_read":return await BR.snapshot();
+case"browser_click":return await BR.click(a.index);
+case"browser_type":{return await BR.type(a.index,a.text,a.submit)}
+case"browser_press":return await BR.press(a.key);
+case"browser_screenshot":{await sendFile(ctx.chat,"page.jpg",await BR.shot(),"image/jpeg","sendPhoto","photo");return"أُرسلت اللقطة"}
+case"browser_login":{if(!VT.isUnlocked())return"خزنة كلمات السر مقفلة. اطلب من المستخدم إرسال /vault ثم عبارة المرور.";const c=VT.forHost(await BR.host());if(!c)return"لا يوجد تسجيل دخول محفوظ لهذا الموقع. اطلب من المستخدم حفظه بـ /savelogin.";return await BR.login(c)}
 case"web_search":{const r=await fetch("https://html.duckduckgo.com/html/?q="+encodeURIComponent(a.query),{headers:UA,signal:AbortSignal.timeout(20000)});const h=await r.text();const out=[];const re=/<a[^>]+class="result__a"[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>[\s\S]*?class="result__snippet"[^>]*>([\s\S]*?)<\/a>/g;let m;
 while((m=re.exec(h))&&out.length<6){let u=m[1];const q=u.match(/uddg=([^&]+)/);if(q)u=decodeURIComponent(q[1]);out.push(strip(m[2])+"\n"+u+"\n"+strip(m[3]))}return out.length?out.join("\n\n"):"لا نتائج"}
 case"read_webpage":return(await getPage(a.url)).slice(0,9000);
@@ -67,14 +94,19 @@ case"create_word":await sendFile(ctx.chat,nameOk(a.filename,".docx"),await docxB
 case"create_excel":{const X=require("xlsx");const rows=JSON.parse(a.rows_json);const wb=X.utils.book_new();const ws=X.utils.aoa_to_sheet(rows);ws["!views"]=[{RTL:true}];X.utils.book_append_sheet(wb,ws,"Sheet1");wb.Workbook={Views:[{RTL:true}]};
 await sendFile(ctx.chat,nameOk(a.filename,".xlsx"),X.write(wb,{type:"buffer",bookType:"xlsx"}),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");return"أُرسل ملف Excel"}
 case"create_text_file":{const nm=String(a.filename||"file.txt").replace(/[\\/:*?"<>|]/g,"_");await sendFile(ctx.chat,nm,Buffer.from(a.content,"utf8"),"text/plain");return"أُرسل الملف"}
+case"create_report":{const title=String(a.title||a.filename||"تقرير"),md=String(a.content||"");if(md.length<20)return"المحتوى فارغ أو قصير جدًا";const ft=a.footer===true||a.footer==="true"?FOOT:"";
+const wd=await docxBuf("# "+title+"\n"+md+(ft?"\n\n"+ft:""));await sendFile(ctx.chat,nameOk(a.filename||title,".docx"),wd,"application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+let pd=Buffer.from(await require("./arpdf").makePdf("# "+title+"\n"+md));if(ft)pd=Buffer.from(await require("./arpdf").stampFooter(pd,ft));await sendFile(ctx.chat,nameOk(a.filename||title,".pdf"),pd,"application/pdf");
+const link=SITE.publish("report",title,Buffer.from(mdHtml(title,md,ft),"utf8"),"text/html; charset=utf-8",".html");return"أُرسل Word وPDF"+(link?"، ورابط الصفحة الخاصة: "+link:" (الموقع الخاص غير مفعّل)")}
 case"create_pdf":await sendFile(ctx.chat,nameOk(a.filename,".pdf"),Buffer.from(await require("./arpdf").makePdf(a.content)),"application/pdf");return"أُرسل ملف PDF (نصه صورة غير قابل للتحديد، وWord أنسب للتعديل)";
-case"create_pptx":{const P=require("pptxgenjs");const sl=JSON.parse(a.slides_json);const pp=new P();pp.layout="LAYOUT_WIDE";pp.rtlMode=true;const B="0B3D91";
+case"create_video":{const V=require("./video");if(!V.available())return"إنشاء الفيديو غير متاح هنا (ffmpeg غير مثبت).";const sl=normSlides(a.slides_json);tg("sendMessage",{chat_id:ctx.chat,text:"أجهّز الفيديو، قد يستغرق بضع دقائق…"});const buf=await V.makeVideo(sl,()=>tg("sendChatAction",{chat_id:ctx.chat,action:"upload_video"}));if(buf.length>49e6)return"الفيديو كبير (>50MB) ولا يمكن إرساله عبر تيليجرام. قلّل الشرائح.";await sendFile(ctx.chat,nameOk(a.filename,".mp4"),buf,"video/mp4","sendVideo","video");return"أُرسل الفيديو ("+sl.length+" شرائح)"}
+case"create_pptx":{const P=require("pptxgenjs");const sl=normSlides(a.slides_json);const pp=new P();pp.layout="LAYOUT_WIDE";pp.rtlMode=true;const B="0B3D91";
 sl.forEach((d,i)=>{const s=pp.addSlide();if(i===0){s.background={color:B};s.addText(d.title||"",{x:0.6,y:2.3,w:12.1,h:1.6,fontSize:44,bold:true,color:"FFFFFF",align:"center",rtlMode:true,fontFace:"Tahoma"});if(d.bullets&&d.bullets.length)s.addText(d.bullets.join(" - "),{x:0.6,y:4.1,w:12.1,h:1,fontSize:24,color:"DCE8FA",align:"center",rtlMode:true,fontFace:"Tahoma"})}
 else{s.background={color:"FFFFFF"};s.addShape(pp.ShapeType.rect,{x:0,y:0,w:13.33,h:1.2,fill:{color:B}});s.addText(d.title||"",{x:0.5,y:0.1,w:12.3,h:1,fontSize:32,bold:true,color:"FFFFFF",align:"right",rtlMode:true,fontFace:"Tahoma"});
 if(d.bullets&&d.bullets.length)s.addText(d.bullets.map(b=>({text:b,options:{bullet:true,breakLine:true}})),{x:0.7,y:1.6,w:11.9,h:5.2,fontSize:26,color:"0D1B2A",align:"right",rtlMode:true,valign:"top",fontFace:"Tahoma",paraSpaceAfter:12})}
 if(d.notes)s.addNotes(d.notes)});
 await sendFile(ctx.chat,nameOk(a.filename,".pptx"),Buffer.from(await pp.write({outputType:"nodebuffer"})),"application/vnd.openxmlformats-officedocument.presentationml.presentation");return"أُرسل ملف PowerPoint ("+sl.length+" شريحة)"}
-case"create_html_game":{await sendFile(ctx.chat,nameOk(a.filename,".html"),Buffer.from(a.html,"utf8"),"text/html");return"أُرسلت اللعبة: تُفتح بأي متصفح"}
+case"create_html_game":{await sendFile(ctx.chat,nameOk(a.filename,".html"),Buffer.from(a.html,"utf8"),"text/html");const lk=SITE.publish("game",a.filename||"لعبة",Buffer.from(a.html,"utf8"),"text/html; charset=utf-8",".html");return"أُرسلت اللعبة: تُفتح بأي متصفح"+(lk?". رابطها الخاص: "+lk:"")}
 case"stamp_pdf_footer":{const q=PDFQ[ctx.chat]||[];if(!q.length)return"لا توجد ملفات PDF مرسلة لإضافة الإشراف عليها. أرسل الملفات أولًا.";const ft=(a.footer_text&&a.footer_text.trim())||"إشراف أ/ شريف الدمرداش";let n=0;
 for(const f of q){try{const out=await require("./arpdf").stampFooter(f.buf,ft);await sendFile(ctx.chat,nameOk(f.name.replace(/\.pdf$/i,""),"")+"-إشراف.pdf",Buffer.from(out),"application/pdf");n++}catch(e){await send(ctx.chat,"تعذّر "+f.name+": "+e.message)}}PDFQ[ctx.chat]=[];return"أُرسل "+n+" ملف/ملفات بعد إضافة الإشراف"}
 case"generate_image":{if(!IMG_MODEL)return"توليد الصور غير مفعّل: ضع IMAGE_MODEL في .env (مثلًا dall-e-3 أو imagen-3.0-generate-002 حسب مزوّدك)";
@@ -82,7 +114,7 @@ const r=await fetch(BASE+"/images/generations",{method:"POST",headers:{"Content-
 const buf=d.b64_json?Buffer.from(d.b64_json,"base64"):Buffer.from(await(await fetch(d.url)).arrayBuffer());await sendFile(ctx.chat,"image.png",buf,"image/png","sendPhoto","photo");return"أُرسلت الصورة"}
 case"calculate":{if(!/^[0-9+\-*/().%\s^e,]+$/i.test(a.expression))return"تعبير غير مسموح";return String(Function('"use strict";return ('+a.expression.replace(/\^/g,"**")+')')())}
 case"get_datetime":return new Date().toLocaleString("ar-SA",{dateStyle:"full",timeStyle:"short"})+" ("+Intl.DateTimeFormat().resolvedOptions().timeZone+")";
-default:return"أداة غير معروفة"}}catch(e){return"فشلت الأداة: "+e.message}}
+default:return"أداة غير معروفة"}}catch(e){console.log("TOOL ERROR",n,"args:",JSON.stringify(a||{}).slice(0,300),"\n",e&&e.stack||e);return"فشلت الأداة: "+e.message+" (تحقق من صيغة المعاملات وأعد المحاولة)"}}
 // reminders
 let timers={};function sched(){Object.values(timers).forEach(clearTimeout);timers={};REM=REM.filter(r=>r.at>Date.now()-86400000);wj("reminders.json",REM);
 REM.forEach((r,i)=>{if(r.done)return;timers[i]=setTimeout(async()=>{await send(r.chat,"⏰ تذكير: "+r.text);r.done=true;wj("reminders.json",REM.filter(x=>!x.done))},Math.max(0,Math.min(r.at-Date.now(),2147483000)))})}
@@ -121,6 +153,18 @@ async function handle(msg){const chat=String(msg.chat.id),uid=String(msg.from&&m
 if(!ALLOWED.includes(uid)){console.log("denied sender id:",uid,(msg.from&&msg.from.username)||"");await send(chat,"هذا البوت خاص. معرّفك: "+uid+"\nلتفعيله، ضع هذا الرقم في ALLOWED_IDS داخل ملف .env ثم أعد التشغيل.");return}
 let text=msg.text||msg.caption||"";let img=null;
 if(text==="/start"||text==="/help"){await send(chat,"أهلًا أستاذ شريف 👋 أنا Flex AI. أرسل نصًا أو صوتًا أو صورة أو ملف PDF/Word/Excel. أبحث في الويب وألخص الروابط، أحفظ ذاكرة عنك، أضبط تذكيرات، وأنشئ ملفات Word/Excel. /new لبدء محادثة جديدة.");return}
+
+{const m=text.match(/^\/(vault|savelogin|logins|deletelogin|lock)(?:@\w+)?(?:\s+([\s\S]*))?$/);
+if(m){const arg=(m[2]||"").trim();const wipe=()=>tg("deleteMessage",{chat_id:chat,message_id:msg.message_id}).catch(()=>{});
+if(m[1]==="vault"){await wipe();if(arg.length<8){await send(chat,"أرسل: /vault ثم عبارة مرور رئيسية (8 أحرف أو أكثر). أول مرة تُنشئ الخزنة. حذفت رسالتك.");return}
+const r=VT.unlock(arg);await send(chat,r==="created"?"أُنشئت الخزنة وفُتحت. احفظ العبارة: لا يمكن استرجاعها.":r==="unlocked"?"فُتحت الخزنة.":"عبارة المرور خاطئة.");return}
+if(m[1]==="lock"){VT.lock();await send(chat,"قُفلت الخزنة.");return}
+if(m[1]==="savelogin"){await wipe();const p=arg.split(/\s+/);if(p.length<3){await send(chat,"الصيغة: /savelogin الموقع المستخدم كلمة_السر\n(كلمة السر بدون مسافات). حذفت رسالتك.");return}
+if(!VT.isUnlocked()){await send(chat,"افتح الخزنة أولًا بـ /vault عبارة_المرور.");return}
+VT.save(p[0],p[1],p.slice(2).join(" "));await send(chat,"حُفظ تسجيل الدخول لـ "+VT.norm(p[0])+" ("+p[1]+"). حذفت رسالتك. لن أعرض كلمة السر مجددًا.");return}
+if(!VT.isUnlocked()){await send(chat,"الخزنة مقفلة. /vault عبارة_المرور");return}
+if(m[1]==="logins"){const l=VT.list();await send(chat,l.length?l.map(x=>"• "+x.site+" — "+x.user).join("\n"):"لا توجد تسجيلات محفوظة.");return}
+if(m[1]==="deletelogin"){await send(chat,VT.del(arg)?"حُذف.":"غير موجود.");return}}}
 if(text==="/new"){HIST[chat]=[];wj("history.json",HIST);await send(chat,"بدأت محادثة جديدة.");return}
 tg("sendChatAction",{chat_id:chat,action:"typing"});
 try{
@@ -133,13 +177,13 @@ const h=HIST[chat]=HIST[chat]||[];const mem=(MEM[chat]||[]).map(m=>"- "+m).join(
 const sys=SYS+"\nالتاريخ الآن: "+new Date().toLocaleString("ar-SA",{dateStyle:"full",timeStyle:"short"})+(mem?"\n\nما تذكره عن المستخدم:\n"+mem:"");
 const msgs=[{role:"system",content:sys},...h.slice(-20),{role:"user",content:img?[{type:"text",text},{type:"image_url",image_url:{url:img}}]:text}];
 let final="";
-for(let round=0;round<6;round++){const m=await chatCall(msgs);msgs.push(m);if(!m.tool_calls||!m.tool_calls.length){final=m.content||"(لا رد)";break}
-for(const c of m.tool_calls){let a={};try{a=JSON.parse(c.function.arguments||"{}")}catch(_){}tg("sendChatAction",{chat_id:chat,action:"typing"});msgs.push({role:"tool",tool_call_id:c.id,content:String(await runTool(c.function.name,a,{chat})).slice(0,9000)})}}
+for(let round=0;round<10;round++){const m=await chatCall(msgs);msgs.push(m);if(!m.tool_calls||!m.tool_calls.length){final=m.content||"(لا رد)";break}
+for(const c of m.tool_calls){let a={};let bad=false;try{a=JSON.parse(c.function.arguments||"{}")}catch(_){bad=true;console.log("BAD TOOL ARGS",c.function.name,String(c.function.arguments).slice(0,200))}tg("sendChatAction",{chat_id:chat,action:"typing"});msgs.push({role:"tool",tool_call_id:c.id,content:bad?"المعاملات ليست JSON صالحًا. أعد استدعاء الأداة بـ JSON صحيح.":VT.scrub(String(await runTool(c.function.name,a,{chat}))).slice(0,9000)})}}
 h.push({role:"user",content:text},{role:"assistant",content:final});HIST[chat]=h.slice(-40);wj("history.json",HIST);await send(chat,final||"(انتهت الخطوات)")
 }catch(e){await send(chat,"⚠ "+e.message)}}
 
 // hosting helpers: health endpoint for hosts that need an open port, plus self-ping to avoid idle sleep
-if(E.PORT){require("http").createServer((q,r)=>{r.writeHead(200,{"content-type":"text/plain"});r.end("ok")}).listen(+E.PORT,()=>console.log("health on",E.PORT));
+if(E.PORT||SITE.enabled()){const PT=+(E.PORT||3000);require("http").createServer((q,r)=>{try{SITE.handle(q,r)}catch(e){console.log("http error",e.message);try{r.writeHead(500);r.end("error")}catch(_){}}}).listen(PT,()=>console.log("http on",PT,SITE.enabled()?"(private site enabled)":""));
 if(E.RENDER_EXTERNAL_URL)setInterval(()=>fetch(E.RENDER_EXTERNAL_URL+"/health").catch(()=>{}),10*60*1000)}
 (async()=>{sched();let off=0;console.log("Flex AI bot running. Model:",MODEL);tg("getMe",{}).then(j=>console.log("getMe:",j.ok?"@"+j.result.username:j.description)).catch(e=>console.log("getMe err",e.message));tg("deleteWebhook",{}).then(j=>console.log("deleteWebhook:",j.ok)).catch(()=>{});
 for(;;){try{const j=await tg("getUpdates",{offset:off,timeout:30,allowed_updates:["message"]});if(!j.ok){console.log("telegram:",j.description);await sleep(5000);continue}
